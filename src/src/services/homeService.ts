@@ -1,6 +1,7 @@
 import axios, { AxiosInstance } from 'axios';
 import { API_CONFIG, AUTH_CONFIG } from '../config';
 import { HomeProfile, HomeProfileRequest, HomeSystem, HomeSystemRequest, MaintenanceTask, MaintenanceTaskRequest } from '../types/api';
+import { secureTokenStorage } from './secureTokenStorage';
 
 // Create separate API client for Home Management API
 const homeApiClient: AxiosInstance = axios.create({
@@ -13,14 +14,29 @@ const homeApiClient: AxiosInstance = axios.create({
   }
 });
 
-// Add authentication token to Home Management API requests
+// Add authentication token to Home Management API requests using secure token storage
 homeApiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
+  const token = secureTokenStorage.getToken(); // Use secure token storage instead of localStorage
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
 }, (error) => Promise.reject(error));
+
+// Add response interceptor for proper error handling
+homeApiClient.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    // Handle 401 Unauthorized errors for home API
+    if (error.response?.status === 401) {
+      secureTokenStorage.clearToken();
+      if (!window.location.pathname.includes('/login') && !window.location.pathname.includes('/register')) {
+        window.location.href = '/';
+      }
+    }
+    return Promise.reject(error);
+  }
+);
 /**
  * @version 1.0.0 | Last updated: 2023-07-20
  *
@@ -69,7 +85,7 @@ export const HomeService = {
    * @returns {Promise<HomeProfile>} Home profile data
    */
   getHomeProfile: async (): Promise<HomeProfile> => {
-    const response = await apiClient.get<HomeProfile>('/home-profile');
+    const response = await homeApiClient.get<HomeProfile>('/home-profile');
     return response.data;
   },
   /**
@@ -122,7 +138,7 @@ export const HomeService = {
    * @returns {Promise<HomeProfile>} Updated home profile
    */
   updateHomeProfile: async (data: HomeProfileRequest): Promise<HomeProfile> => {
-    const response = await apiClient.patch<HomeProfile>('/home-profile', data);
+    const response = await homeApiClient.patch<HomeProfile>('/home-profile', data);
     return response.data;
   },
   /**
@@ -381,7 +397,7 @@ export const HomeService = {
    * @returns {Promise<MaintenanceTask[]>} List of maintenance tasks
    */
   getMaintenanceTasks: async (params = {}): Promise<MaintenanceTask[]> => {
-    const response = await apiClient.get<MaintenanceTask[]>('/maintenance-tasks', {
+    const response = await homeApiClient.get<MaintenanceTask[]>('/maintenance-tasks', {
       params
     });
     return response.data;
@@ -436,7 +452,7 @@ export const HomeService = {
    * @returns {Promise<MaintenanceTask>} Created task
    */
   createMaintenanceTask: async (data: MaintenanceTaskRequest): Promise<MaintenanceTask> => {
-    const response = await apiClient.post<MaintenanceTask>('/maintenance-tasks', data);
+    const response = await homeApiClient.post<MaintenanceTask>('/maintenance-tasks', data);
     return response.data;
   },
   /**
@@ -481,7 +497,7 @@ export const HomeService = {
    * @returns {Promise<MaintenanceTask>} Updated task
    */
   updateMaintenanceTask: async (id: string, data: Partial<MaintenanceTaskRequest>): Promise<MaintenanceTask> => {
-    const response = await apiClient.patch<MaintenanceTask>(`/maintenance-tasks/${id}`, data);
+    const response = await homeApiClient.patch<MaintenanceTask>(`/maintenance-tasks/${id}`, data);
     return response.data;
   },
   /**
@@ -506,7 +522,7 @@ export const HomeService = {
    * @returns {Promise<void>}
    */
   deleteMaintenanceTask: async (id: string): Promise<void> => {
-    await apiClient.delete(`/maintenance-tasks/${id}`);
+    await homeApiClient.delete(`/maintenance-tasks/${id}`);
   }
 };
 export default HomeService;
