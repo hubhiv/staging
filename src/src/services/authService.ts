@@ -1,5 +1,6 @@
 import apiClient from './api';
 import { LoginRequest, RegisterRequest, ResetPasswordRequest, AuthResponse, UserProfile } from '../types/api';
+import { secureTokenStorage } from './secureTokenStorage';
 
 /**
  * @version 1.0.0 | Last updated: 2023-07-20
@@ -92,14 +93,13 @@ export const AuthService = {
    * User logout (client-side only for Xano)
    *
    * Note: Xano doesn't have a logout endpoint, so this is client-side only.
-   * Simply removes the authentication token from localStorage.
+   * Simply removes the authentication token from secure storage.
    *
    * @returns {Promise<void>}
    */
   logout: async (): Promise<void> => {
-    // Xano doesn't have a logout endpoint, so we just clear local storage
-    localStorage.removeItem('authToken');
-    localStorage.removeItem('isAuthenticated');
+    // Xano doesn't have a logout endpoint, so we just clear secure storage
+    secureTokenStorage.clearToken();
   },
 
   /**

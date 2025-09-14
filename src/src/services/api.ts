@@ -1,5 +1,6 @@
 import axios, { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
 import { API_CONFIG, AUTH_CONFIG } from '../config';
+import { secureTokenStorage } from './secureTokenStorage';
 /**
  * @version 1.0.0 | Last updated: 2023-07-20
  *
@@ -87,7 +88,7 @@ const apiClient: AxiosInstance = axios.create({
  */
 // Request interceptor to add authentication token
 apiClient.interceptors.request.use((config: AxiosRequestConfig): AxiosRequestConfig => {
-  const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
+  const token = secureTokenStorage.getToken();
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -98,8 +99,7 @@ apiClient.interceptors.response.use((response: AxiosResponse) => response, async
   // Handle 401 Unauthorized errors (expired/invalid token)
   if (error.response?.status === 401) {
     // Clear token and redirect to login (Xano doesn't support refresh tokens)
-    localStorage.removeItem(AUTH_CONFIG.TOKEN_KEY);
-    localStorage.removeItem('isAuthenticated');
+    secureTokenStorage.clearToken();
     // Only redirect if we're not already on a login/auth page
     if (!window.location.pathname.includes('/login') && !window.location.pathname.includes('/register')) {
       window.location.href = '/';
@@ -185,7 +185,7 @@ const homeApiClient: AxiosInstance = axios.create({
 // Add the same interceptors to homeApiClient
 homeApiClient.interceptors.request.use(
   (config: AxiosRequestConfig) => {
-    const token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
+    const token = secureTokenStorage.getToken();
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -200,9 +200,11 @@ homeApiClient.interceptors.response.use(
   (response: AxiosResponse) => response,
   async (error: AxiosError) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem(AUTH_CONFIG.TOKEN_KEY);
-      localStorage.removeItem(AUTH_CONFIG.REFRESH_TOKEN_KEY);
-      window.location.href = '/login';
+      secureTokenStorage.clearToken();
+      // Only redirect if we're not already on a login/auth page
+      if (!window.location.pathname.includes('/login') && !window.location.pathname.includes('/register')) {
+        window.location.href = '/';
+      }
     }
     return Promise.reject(error);
   }

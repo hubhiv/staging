@@ -2,6 +2,7 @@ import React, { useEffect, useState, createContext, useContext } from 'react';
 import { parseApiError } from '../services/api';
 import { AuthService } from '../services/authService';
 import { UserProfile } from '../types/api';
+import { secureTokenStorage } from '../services/secureTokenStorage';
 // Use the UserProfile interface from API types to match Xano structure
 type User = UserProfile;
 interface AuthContextType {
@@ -35,7 +36,11 @@ export const AuthProvider: React.FC<{
     // Check if user is already authenticated on app startup
     const checkAuth = async () => {
       try {
-        const authToken = localStorage.getItem('authToken');
+        // Migrate legacy token if exists
+        secureTokenStorage.migrateLegacyToken();
+
+        // Use secureTokenStorage instead of direct localStorage access
+        const authToken = secureTokenStorage.getToken();
         if (authToken) {
           // Verify token is valid by getting user profile
           const userProfile = await AuthService.getUser();
@@ -48,8 +53,7 @@ export const AuthProvider: React.FC<{
         }
       } catch (err) {
         // Token is invalid or expired, clear it
-        localStorage.removeItem('authToken');
-        localStorage.removeItem('isAuthenticated');
+        secureTokenStorage.clearToken();
         setIsAuthenticated(false);
         setUser(null);
         const apiError = parseApiError(err);
@@ -71,9 +75,8 @@ export const AuthProvider: React.FC<{
         password
       });
 
-      // Store the authToken in localStorage
-      localStorage.setItem('authToken', authResponse.authToken);
-      localStorage.setItem('isAuthenticated', 'true');
+      // Store the authToken using secureTokenStorage
+      secureTokenStorage.setToken(authResponse.authToken);
       setIsAuthenticated(true);
 
       // Get user profile after successful login
@@ -100,9 +103,8 @@ export const AuthProvider: React.FC<{
         password
       });
 
-      // Store the authToken in localStorage
-      localStorage.setItem('authToken', authResponse.authToken);
-      localStorage.setItem('isAuthenticated', 'true');
+      // Store the authToken using secureTokenStorage
+      secureTokenStorage.setToken(authResponse.authToken);
       setIsAuthenticated(true);
 
       // Get user profile after successful registration
@@ -126,8 +128,7 @@ export const AuthProvider: React.FC<{
       console.error('Logout error:', err);
     } finally {
       // Always clear local state regardless of API call result
-      localStorage.removeItem('authToken');
-      localStorage.removeItem('isAuthenticated');
+      secureTokenStorage.clearToken();
       setIsAuthenticated(false);
       setUser(null);
       setError(null);
