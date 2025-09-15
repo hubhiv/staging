@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Home, Calendar, Phone, ChevronDown, ChevronUp, Plus, Wrench, FileText, X, AlertCircle, DollarSign, MapPin, Clipboard, BarChart, Thermometer, Droplet, Zap, Trash2, SquarePen } from 'lucide-react';
+import { Home, Calendar, Phone, ChevronDown, ChevronUp, Plus, Wrench, FileText, X, AlertCircle, MapPin, Clipboard, BarChart, Thermometer, Droplet, Zap, Trash2, SquarePen } from 'lucide-react';
 import { HomeProfile as APIHomeProfile, ServiceProvider as APIServiceProvider } from '../src/types/api';
 import { HomeSystemsSection } from './HomeSystemsSection';
 import { EditHomeProfileModal } from './EditHomeProfileModal';
@@ -38,40 +38,7 @@ interface ServiceProvider {
   created_at?: number;
 }
 
-// Circular Progress Component
-interface CircularProgressProps {
-  percentage: number;
-  size?: number;
-  strokeWidth?: number;
-  color?: string;
-  bgColor?: string;
-  label?: string;
-}
 
-const CircularProgress: React.FC<CircularProgressProps> = ({
-  percentage,
-  size = 60,
-  strokeWidth = 4,
-  color = '#3B82F6',
-  bgColor = '#E5E7EB',
-  label
-}) => {
-  const radius = (size - strokeWidth) / 2;
-  const circumference = radius * 2 * Math.PI;
-  const dash = percentage * circumference / 100;
-
-  return (
-    <div className="relative flex items-center justify-center">
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="transform -rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="transparent" stroke={bgColor} strokeWidth={strokeWidth} />
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="transparent" stroke={color} strokeWidth={strokeWidth} strokeDasharray={circumference} strokeDashoffset={circumference - dash} strokeLinecap="round" />
-      </svg>
-      {label && <div className="absolute inset-0 flex items-center justify-center text-xs font-medium">
-        {label}
-      </div>}
-    </div>
-  );
-};
 
 // Collapsible Section Component
 interface CollapsibleSectionProps {
@@ -134,8 +101,7 @@ export const MyHomeViewClean: React.FC<MyHomeViewProps> = ({ userId, homeProfile
   const [editHomeProfile, setEditHomeProfile] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showAddDocument, setShowAddDocument] = useState(false);
-  const [showAddTask, setShowAddTask] = useState(false);
-  const [showAddProvider, setShowAddProvider] = useState(false);
+
 
   // Maintenance task management state
   const [isTaskEditorOpen, setIsTaskEditorOpen] = useState(false);
@@ -471,75 +437,6 @@ export const MyHomeViewClean: React.FC<MyHomeViewProps> = ({ userId, homeProfile
 
   return (
     <div className="container mx-auto p-4 max-w-6xl">
-      {/* Quick Stats Dashboard */}
-      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg shadow-md p-6 mb-6">
-        <div className="flex flex-wrap items-center justify-between mb-4">
-          <div className="flex items-center">
-            <Home className="w-6 h-6 text-blue-600 mr-2" />
-            <h2 className="text-2xl font-bold">Home Dashboard</h2>
-          </div>
-          <div className="flex space-x-2 mt-2 sm:mt-0">
-            {/* Beta Notice */}
-            <div className="bg-orange-100 border border-orange-200 rounded-lg px-3 py-1 flex items-center">
-              <div className="w-2 h-2 bg-orange-500 rounded-full mr-2 animate-pulse"></div>
-              <span className="text-orange-700 text-sm font-medium">Home Dashboard Coming Soon</span>
-            </div>
-          </div>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
-          {/* Overall Health Score */}
-          <div className="bg-white p-4 rounded-lg shadow-sm flex items-center justify-between">
-            <div>
-              <div className="text-sm text-gray-500 mb-1">Home Health</div>
-              <div className="text-xl font-bold text-gray-800">
-                {homeProfile?.health_scores?.overall || 85}%
-              </div>
-              <div className="text-xs text-blue-600">Good Condition</div>
-            </div>
-            <CircularProgress percentage={homeProfile?.health_scores?.overall || 85} size={60} color="#3B82F6" label={`${homeProfile?.health_scores?.overall || 85}%`} />
-          </div>
-          {/* Upcoming Maintenance */}
-          <div className="bg-white p-4 rounded-lg shadow-sm">
-            <div className="text-sm text-gray-500 mb-1">
-              Upcoming Maintenance
-            </div>
-            <div className="text-xl font-bold text-gray-800">2 Tasks</div>
-            <div className="text-xs text-orange-600 flex items-center">
-              <AlertCircle className="w-3 h-3 mr-1" />1 Due Soon
-            </div>
-          </div>
-          {/* Alerts */}
-          <div className="bg-white p-4 rounded-lg shadow-sm">
-            <div className="text-sm text-gray-500 mb-1">Alerts</div>
-            <div className="text-xl font-bold text-gray-800">1 Alert</div>
-            <div className="text-xs text-red-600 flex items-center">
-              <AlertCircle className="w-3 h-3 mr-1" />
-              HVAC Filter Replacement
-            </div>
-          </div>
-          {/* Annual Maintenance Cost */}
-          <div className="bg-white p-4 rounded-lg shadow-sm">
-            <div className="text-sm text-gray-500 mb-1">Annual Maintenance</div>
-            <div className="text-xl font-bold text-gray-800">$2,450</div>
-            <div className="text-xs text-green-600 flex items-center">
-              <DollarSign className="w-3 h-3 mr-1" />
-              Under Budget
-            </div>
-          </div>
-        </div>
-        {/* Address with map link */}
-        <div className="bg-white p-3 rounded-lg shadow-sm flex items-center justify-between">
-          <div className="flex items-center">
-            <MapPin className="w-5 h-5 text-blue-600 mr-2" />
-            <span className="text-gray-800">
-              123 Maple Street, Anytown, ST 12345
-            </span>
-          </div>
-          <a href="#" className="text-blue-600 hover:text-blue-800 text-sm font-medium">
-            View Map
-          </a>
-        </div>
-      </div>
 
       {/* My Home Profile Section */}
       <CollapsibleSection title="My Home Profile" icon={<Home className="w-6 h-6 text-blue-600 mr-2" />} actions={

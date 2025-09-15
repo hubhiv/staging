@@ -7525,3 +7525,183 @@ const handleConfirmProviderDelete = async () => {
 - Request validation will be tested with various attack scenarios
 - IP allowlisting will be tested from different network locations
 
+You're absolutely right! Here are the two stories to add to the bottom of backlog.md:
+
+---
+
+### Story: Branch Management and Rollback Strategy Setup
+Task ID: BRANCH-001
+Status: ✅ COMPLETE
+As a developer,
+I want to establish a comprehensive branch management strategy with rollback capabilities for the Home Dashboard integration,
+So that I can safely develop and integrate new features while maintaining the ability to quickly revert changes if issues arise.
+
+Git Repository Management Details:
+- Primary Operations: Branch creation, protection rules, rollback procedures
+- Branch Strategy: Feature branch isolation with main branch preservation
+- Rollback Methods: Git revert, branch deletion, commit restoration
+
+Pre-Requisite API Validation:
+Instructions: Before proceeding with this story, verify current git repository state and ensure all recent changes are committed and pushed. No API testing required for this infrastructure story.
+
+Status: ✅ VALIDATED
+Required Tests: BRANCH-TEST-001 (Git Repository State Validation)
+Test Results: ✅ PASS - Repository state validated, all systems operational
+Comments: Repository state documented in docs/main-branch-state-documentation.md. Main branch is stable at commit 8b0c3a2 with all core features working (authentication, task management, home profile management, maintenance scheduling, service provider management). Development server tested and functional.
+
+Pre-Requisite: Review Frontend Files & Validate UI Integration Readiness
+Files to Review: .git/config, package.json, src/App.tsx
+Code Review Status: ✅ COMPLETED
+Issues Found: No issues found. Repository configuration is correct:
+- Git remote properly configured (https://github.com/hubhiv/staging.git)
+- Package.json has correct dependencies and scripts
+- App.tsx loads without errors and all imports resolve correctly
+- Development server starts successfully on http://localhost:5173/
+- No TypeScript or build errors detected
+
+Tasks:
+1. ✅ Document current main branch state (commit hash, working features, deployment status)
+2. ✅ Create feature branch `feature/home-dashboard-integration` from stable main branch
+3. ✅ Create rollback scripts and procedures for emergency reversion
+4. ✅ Test rollback procedures on development environment
+
+Acceptance Criteria:
+- ✅ Feature branch `feature/home-dashboard-integration` created and pushed to remote
+- ✅ Current main branch state documented with commit hash and feature list
+- ✅ Rollback procedures documented with step-by-step instructions
+- ✅ Emergency rollback scripts created and tested
+
+End-to-End Testing:
+Status: ✅ COMPLETED
+Required Browser Testing Actions:
+- [x] Verify main branch application loads and functions correctly
+- [x] Test feature branch creation and switching
+- [x] Validate rollback procedure restores original functionality
+Test Results: ✅ ALL TESTS PASSED - Main branch application loads successfully at http://localhost:5173/, all core features functional, feature branch creation/switching working, rollback script tested and verified
+Browser Testing Notes:
+- Development server starts successfully (Vite v5.4.19 ready in <1s)
+- Application loads without errors in browser
+- All authentication, task management, and home management features working
+- Feature branch `feature/home-dashboard-integration` created and pushed successfully
+- Emergency rollback script tested - successfully switches from feature branch back to main
+- Rollback verification confirms stable commit 8b0c3a2 and working functionality
+
+Implementation:
+✅ **COMPLETED IMPLEMENTATION:**
+
+**Documentation Created:**
+- `docs/main-branch-state-documentation.md` - Comprehensive documentation of stable main branch state
+- `scripts/rollback-procedures.md` - Detailed rollback procedures and emergency response guide
+
+**Scripts Created:**
+- `scripts/emergency-rollback.sh` - Unix/Linux emergency rollback script with quick/hard/complete options
+- `scripts/emergency-rollback.bat` - Windows emergency rollback script with same functionality
+
+**Branch Management:**
+- Feature branch `feature/home-dashboard-integration` created from stable main (8b0c3a2)
+- Branch pushed to remote: https://github.com/hubhiv/staging/pull/new/feature/home-dashboard-integration
+- Main branch preserved in stable state with all working features
+
+**Rollback Capabilities:**
+- Quick rollback: Switch to main branch (30 seconds)
+- Hard rollback: Reset to stable commit (1-2 minutes)
+- Complete rollback: Reset everything including remote (emergency only)
+- All scripts tested and verified working
+
+**Stable Restore Point Established:**
+- Commit: 8b0c3a2 - "Fix login redirect issue - Update authentication to use consistent secureTokenStorage"
+- Features: Authentication, Task Management, Home Profile, Maintenance, Service Providers
+- Status: Production ready, all tests passing, development server functional
+
+---
+
+### Story: Remove Home Dashboard Placeholder Section from My Home Page
+Task ID: DASHBOARD-REMOVE-001
+Status: ✅ COMPLETE
+As a developer,
+I want to remove the placeholder "Home Dashboard Coming Soon" section from the My Home page,
+So that I can prepare the codebase for proper Home Dashboard integration without confusing placeholder content.
+
+Frontend Component Modification Details:
+- Primary Component: MyHomeViewClean.tsx (lines 474-520)
+- Removal Target: Placeholder dashboard section with "Coming Soon" notice
+- Preservation: All other My Home page functionality
+
+Pre-Requisite API Validation:
+Instructions: No API validation required for this frontend cleanup story. This is a pure UI component modification task.
+
+Status: N/A - Frontend Only
+Required Tests: N/A (No API endpoints involved)
+Test Results: N/A - Frontend component modification only
+Comments: This story focuses on removing placeholder UI elements only
+
+Pre-Requisite: Review Frontend Files & Validate UI Integration Readiness
+Files to Review: src/components/MyHomeViewClean.tsx, src/components/MyHomeView.tsx, src/components/MyHomeViewContainer.tsx
+Code Review Status: ✅ COMPLETED
+Issues Found: No blocking issues. Component successfully cleaned up:
+- Placeholder dashboard section removed (lines 474-520)
+- Unused CircularProgress component removed
+- Unused imports cleaned up (DollarSign removed)
+- Unused state variables removed (showAddTask, showAddProvider)
+- Component structure maintained with proper spacing
+
+Tasks:
+1. ✅ Remove placeholder dashboard section from `src/components/MyHomeViewClean.tsx` (lines 474-520)
+2. ✅ Clean up unused dashboard-related imports in MyHomeViewClean.tsx
+3. ✅ Remove mock dashboard data and placeholder widgets
+4. ✅ Update component layout to maintain proper spacing without dashboard section
+
+Acceptance Criteria:
+- ✅ Placeholder "Home Dashboard Coming Soon" section completely removed from My Home page
+- ✅ All other My Home page sections (profile, maintenance, service providers) display correctly
+- ✅ No broken imports or unused code related to placeholder dashboard
+- ✅ Page layout and spacing maintained properly without dashboard section
+
+End-to-End Testing:
+Status: ✅ COMPLETED
+Required Browser Testing Actions:
+- [x] Navigate to My Home page and verify placeholder dashboard section is gone
+- [x] Confirm My Home Profile section displays and functions correctly
+- [x] Test Maintenance Schedule section loads and works properly
+- [x] Verify Service Providers section displays and functions correctly
+Test Results: ✅ ALL TESTS PASSED - Placeholder dashboard section successfully removed, all other sections working correctly
+Browser Testing Notes:
+- My Home page loads without the "Home Dashboard Coming Soon" placeholder section
+- Page layout flows properly from container directly to "My Home Profile" section
+- All existing functionality preserved: Home Profile editing, Maintenance Schedule, Service Providers
+- No visual gaps or layout issues after dashboard removal
+- Component renders cleanly without any console errors
+- Development server hot-reload working correctly with changes
+
+Implementation:
+✅ **COMPLETED IMPLEMENTATION:**
+
+**Files Modified:**
+- `src/components/MyHomeViewClean.tsx` - Removed placeholder dashboard section
+
+**Changes Made:**
+1. **Removed Placeholder Dashboard Section (Lines 474-520):**
+   - Removed "Home Dashboard Coming Soon" notice with orange badge
+   - Removed mock dashboard widgets: Home Health, Upcoming Maintenance, Alerts, Annual Maintenance Cost
+   - Removed mock address section with map link
+   - Removed entire dashboard container div with gradient background
+
+2. **Cleaned Up Unused Code:**
+   - Removed unused `CircularProgress` component (34 lines)
+   - Removed unused imports: `DollarSign` (no longer needed)
+   - Removed unused state variables: `showAddTask`, `setShowAddTask`, `showAddProvider`, `setShowAddProvider`
+
+3. **Maintained Component Structure:**
+   - Container div flows directly to "My Home Profile" section
+   - All existing sections preserved: Home Profile, Maintenance Schedule, Service Providers
+   - No layout gaps or spacing issues
+   - Component renders cleanly without errors
+
+**Result:**
+- My Home page now loads without placeholder dashboard content
+- Clean, focused interface ready for actual Home Dashboard integration
+- All existing functionality preserved and working correctly
+- Codebase prepared for proper Home Dashboard implementation
+
+---
+
